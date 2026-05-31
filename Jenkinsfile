@@ -12,6 +12,7 @@ pipeline {
                 script {
                     if (env.BRANCH_NAME == 'main') {
                         echo "Executing strict production tests for the main branch..."
+                        sh 'python3 test.py'
                     } else if (env.BRANCH_NAME == 'features/multipipe') {
                         echo "Executing experimental tests for our new feature branch!"
                     } else {
