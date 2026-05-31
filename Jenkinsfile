@@ -1,24 +1,41 @@
+//pipeline {
+//    agent any
+//
+//    stages {
+//        stage('Build Local Docker Image') {
+//            steps {
+//                echo "Building Docker image locally on macOS..."
+//                sh 'docker build -t local-python-app:latest .'
+//            }
+//        }
+//
+//        stage('Run & Test Local Container') {
+//            steps {
+//                echo "Spinning up the container to run test.py..."
+//                // --rm ensures the container deletes itself after it finishes running
+//                sh 'docker run --rm local-python-app:latest'
+//            }
+//        }
+//    }
+//}
+
+
 pipeline {
     agent any
 
     stages {
-        stage('Identify Branch') {
+        stage('Build Local Docker Image') {
             steps {
-                echo "🚀 Currently running on branch: ${env.BRANCH_NAME}"
+                echo "Building Docker image locally on macOS..."
+                sh 'docker build -t local-python-app:latest .'
             }
         }
-        stage('Run Tests') {
+
+        stage('Run & Test Local Container') {
             steps {
-                script {
-                    if (env.BRANCH_NAME == 'main') {
-                        echo "Executing strict production tests for the main branch..."
-                        sh 'python3 test.py'
-                    } else if (env.BRANCH_NAME == 'features/multipipe') {
-                        echo "Executing experimental tests for our new feature branch!"
-                    } else {
-                        echo "Executing standard developer tests."
-                    }
-                }
+                echo "Spinning up the container to run test.py..."
+                // --rm ensures the container deletes itself after it finishes running
+                sh 'docker run --rm local-python-app:latest'
             }
         }
     }
