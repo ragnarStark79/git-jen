@@ -2,15 +2,10 @@ pipeline {
     agent any
 
     stages {
-//        stage('Checkout') {
-//            steps {
-                // This checks out the code so Jenkins can access test.py
-//                checkout scm
-//            }
-//        }
         stage('Run Python Script') {
             steps {
-                // Executes your Python file
+                // Since Jenkins automatically checks out your repo into the workspace,
+                // your test.py file is already right here waiting to be run!
                 sh 'python3 test.py'
             }
         }
