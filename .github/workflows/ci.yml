@@ -1,0 +1,15 @@
+name: github-workflow
+
+on:
+  push:
+    branches:
+      - main
+jobs:
+  say-hello:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout-branch
+        uses: actions/checkout@v4
+
+      - name: greetings to the user
+        run: echo "Hello from github actions"
