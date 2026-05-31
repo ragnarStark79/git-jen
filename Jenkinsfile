@@ -2,11 +2,15 @@ pipeline {
     agent any
 
     stages {
-        stage('Run Python Script') {
+        stage('Run Local Code') {
             steps {
-                // Since Jenkins automatically checks out your repo into the workspace,
-                // your test.py file is already right here waiting to be run!
-                sh 'python3 test.py'
+                // This tells Jenkins to step directly into your Mac folder
+                dir('/Users/ragnar/Documents/COD LANG/DevOps/gitac/git-jen') {
+
+                    // Now that Jenkins is in the folder, run the script!
+                    sh 'python3 test.py'
+
+                }
             }
         }
     }
