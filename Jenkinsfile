@@ -11,7 +11,7 @@ pipeline {
         stage('Run Python Script') {
             steps {
                 // Executes your Python file
-                echo "Testing my brand new GitHub Webhook!"
+                echo "Testing my brand new GitHub Webhook! 2"
                 sh 'python3 test.py'
             }
         }
