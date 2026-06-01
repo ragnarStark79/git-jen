@@ -1,38 +1,23 @@
 pipeline {
-    agent any
-
-    environment {
-        // Keeps Docker recognizable by Jenkins on macOS
-        PATH = "/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
-
-        // GHCR format: ghcr.io/OWNER/IMAGE_NAME (Owner MUST be lowercase)
-        GHCR_REPO = "ghcr.io/ragnarstark79/git-jen-app"
+    // Instead of 'any', we specifically request a Docker container as our agent
+    agent {
+        docker {
+            image 'python:3.10-slim'
+            // We tell Docker to mount the Jenkins workspace into the container so it can see our code
+            args '-v /var/run/docker.sock:/var/run/docker.sock'
+        }
     }
 
     stages {
-        stage('Identify Branch') {
+        stage('Run inside Container') {
             steps {
-                echo "🚀 Running proper SCM pipeline from branch: ${env.BRANCH_NAME}"
-            }
-        }
+                // These shell commands will NOT run on your Mac.
+                // They will execute entirely inside the isolated Python container!
+                sh 'python3 --version'
+                sh 'echo "🚀 Hello from inside the temporary Docker Agent!"'
 
-        stage('Build & Push to GHCR') {
-            steps {
-                // Securely fetch your GitHub username and PAT
-                withCredentials([usernamePassword(credentialsId: 'github-ghcr-creds', passwordVariable: 'GH_TOKEN', usernameVariable: 'GH_USER')]) {
-
-                    sh '''
-                    echo "Logging into GitHub Container Registry..."
-                    # Login specifically to ghcr.io using the token
-                    echo "$GH_TOKEN" | docker login ghcr.io -u "$GH_USER" --password-stdin
-
-                    echo "Building the Docker image..."
-                    docker build -t $GHCR_REPO:$BUILD_NUMBER .
-
-                    echo "Pushing build tag to GHCR..."
-                    docker push $GHCR_REPO:$BUILD_NUMBER
-                    '''
-                }
+                // If you have test.py in your repository, you can run it natively here!
+                sh 'python3 test.py'
             }
         }
     }
