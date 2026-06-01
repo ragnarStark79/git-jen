@@ -1,41 +1,34 @@
-//pipeline {
-//    agent any
-//
-//    stages {
-//        stage('Build Local Docker Image') {
-//            steps {
-//                echo "Building Docker image locally on macOS..."
-//                sh 'docker build -t local-python-app:latest .'
-//            }
-//        }
-//
-//        stage('Run & Test Local Container') {
-//            steps {
-//                echo "Spinning up the container to run test.py..."
-//                // --rm ensures the container deletes itself after it finishes running
-//                sh 'docker run --rm local-python-app:latest'
-//            }
-//        }
-//    }
-//}
-
-
 pipeline {
     agent any
 
+    environment {
+        // Only defining the image name. Let's rely on your Jenkins Global PATH!
+        DOCKER_IMAGE_NAME = "rolex349/git-jen-app"
+    }
+
     stages {
-        stage('Build Local Docker Image') {
+        stage('Identify Branch') {
             steps {
-                echo "Building Docker image locally on macOS..."
-                sh 'docker build -t local-python-app:latest .'
+                echo "🚀 Running proper SCM pipeline from branch: ${env.BRANCH_NAME}"
             }
         }
 
-        stage('Run & Test Local Container') {
+        stage('Build & Push to Docker Hub') {
             steps {
-                echo "Spinning up the container to run test.py..."
-                // --rm ensures the container deletes itself after it finishes running
-                sh 'docker run --rm local-python-app:latest'
+                script {
+                    // SCM automatically checked out the Dockerfile, so we just build it!
+                    docker.withRegistry('https://index.docker.io/v1/', 'dockerhub-creds') {
+
+                        echo "Building cloud-ready image: ${env.DOCKER_IMAGE_NAME}:${env.BUILD_NUMBER}..."
+                        def cloudImage = docker.build("${env.DOCKER_IMAGE_NAME}:${env.BUILD_NUMBER}")
+
+                        echo "Pushing unique build tag to Docker Hub..."
+                        cloudImage.push()
+
+                        echo "Pushing 'latest' tag to Docker Hub..."
+                        cloudImage.push('latest')
+                    }
+                }
             }
         }
     }
