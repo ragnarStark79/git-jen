@@ -2,23 +2,16 @@ pipeline {
     agent any
 
     stages {
-        stage('Identify Branch') {
+        stage('Checkout') {
             steps {
-                echo "🚀 Currently running on branch: ${env.BRANCH_NAME}"
+                // This checks out the code so Jenkins can access test.py
+                checkout scm
             }
         }
-        stage('Run Tests') {
+        stage('Run Python Script') {
             steps {
-                script {
-                    if (env.BRANCH_NAME == 'main') {
-                        echo "Executing strict production tests for the main branch..."
-                        sh 'python3 test.py'
-                    } else if (env.BRANCH_NAME == 'features/multipipe') {
-                        echo "Executing experimental tests for our new feature branch!"
-                    } else {
-                        echo "Executing standard developer tests."
-                    }
-                }
+                // Executes your Python file
+                sh 'python3 test.py'
             }
         }
     }
